@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BREWLAB - Coffee Life's Beginning</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #F8F4F0;
+        }
+        .serif-title {
+            font-family: 'Playfair Display', serif;
+        }
+        .torn-border-bottom {
+            mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0,0 L1200,0 L1200,60 Q1150,100 1100,50 T1000,80 T900,40 T800,90 T700,60 T600,85 T500,45 T400,95 T300,55 T200,80 T100,40 T0,70 Z" fill="black"/></svg>');
+            mask-size: 100% 100%;
+            -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0,0 L1200,0 L1200,60 Q1150,100 1100,50 T1000,80 T900,40 T800,90 T700,60 T600,85 T500,45 T400,95 T300,55 T200,80 T100,40 T0,70 Z" fill="black"/></svg>');
+            -webkit-mask-size: 100% 100%;
+        }
+        .torn-border-top {
+            mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0,120 L1200,120 L1200,60 Q1150,20 1100,70 T1000,40 T900,80 T800,30 T700,60 T600,35 T500,75 T400,25 T300,65 T200,40 T100,80 T0,50 Z" fill="black"/></svg>');
+            mask-size: 100% 100%;
+            -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0,120 L1200,120 L1200,60 Q1150,20 1100,70 T1000,40 T900,80 T800,30 T700,60 T600,35 T500,75 T400,25 T300,65 T200,40 T100,80 T0,50 Z" fill="black"/></svg>');
+            -webkit-mask-size: 100% 100%;
+        }
+        @keyframes steam {
+            0% { transform: translateY(0) scale(0.9) rotate(0deg); opacity: 0; }
+            50% { opacity: 0.5; }
+            100% { transform: translateY(-40px) scale(1.2) rotate(10deg); opacity: 0; }
+        }
+        .steam-line {
+            animation: steam 4s infinite linear;
+        }
+        @keyframes bean-float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(15deg); }
+        }
+        .floating-bean {
+            animation: bean-float 6s infinite ease-in-out;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden text-[#2D1B14] relative">
+
+    <div id="notification-portal" class="fixed top-5 right-5 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+    <div id="cart-drawer" class="fixed inset-y-0 right-0 w-full max-w-md bg-[#F8F4F0] shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-in-out border-l border-[#2D1B14]/10 flex flex-col">
+        <div class="p-6 border-b border-[#2D1B14]/10 flex items-center justify-between">
+            <h3 class="serif-title text-2xl font-bold">Your Order</h3>
+            <button onclick="toggleCart()" class="p-2 hover:bg-[#2D1B14]/5 rounded-full transition-colors">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+        </div>
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+        <div class="p-6 border-t border-[#2D1B14]/10 bg-[#FAF7F4] space-y-4">
+            <div class="flex justify-between items-center text-lg font-semibold">
+                <span>Subtotal</span>
+                <span id="cart-subtotal">$0.00</span>
+            </div>
+            <button onclick="checkout()" class="w-full bg-[#2D1B14] text-white py-3 rounded-full hover:bg-[#42281D] transition-all flex items-center justify-center gap-2 font-medium">
+                Checkout Now <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </div>
+
+    <div id="video-modal" class="fixed inset-0 bg-black/95 z-50 hidden flex-col items-center justify-center p-4">
+        <button onclick="closeVideoModal()" class="absolute top-6 right-6 text-white/70 hover:text-white bg-white/10 p-3 rounded-full transition-colors">
+            <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+        <div class="w-full max-w-4xl aspect-video rounded-2xl overflow-hidden shadow-2xl bg-[#2D1B14]/40 flex items-center justify-center relative">
+            <div class="absolute inset-0 flex flex-col items-center justify-center p-8 text-center bg-gradient-to-t from-[#2D1B14] via-transparent to-transparent">
+                <i data-lucide="coffee" class="w-20 h-20 text-[#E5B54F] mb-6 animate-bounce"></i>
+                <h3 class="serif-title text-4xl font-bold text-white mb-4">Crafting the Perfect Cup</h3>
+                <p class="text-white/80 max-w-lg mb-6">Take a journey through our Cleveland roastery, where every single bean undergoes a custom roasting program curated by world-class specialists.</p>
+                <div class="flex gap-4">
+                    <button onclick="closeVideoModal()" class="px-8 py-3 bg-[#E5B54F] text-[#2D1B14] rounded-full font-bold hover:scale-105 transition-all">Start Brewing</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="quiz-modal" class="fixed inset-0 bg-[#2D1B14]/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-[#F8F4F0] rounded-3xl max-w-xl w-full p-8 relative shadow-2xl border border-[#2D1B14]/10">
+            <button onclick="closeQuiz()" class="absolute top-6 right-6 p-2 hover:bg-[#2D1B14]/5 rounded-full transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div id="quiz-step-1" class="space-y-6">
+                <div class="text-center">
+                    <span class="text-xs uppercase tracking-wider text-[#E5B54F] font-bold">Step 1 of 3</span>
+                    <h3 class="serif-title text-3xl font-bold mt-1 text-[#2D1B14]">How do you normally brew?</h3>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="nextQuizStep(2, {brew: 'Espresso'})" class="p-4 border-2 border-[#2D1B14]/10 rounded-2xl hover:border-[#E5B54F] hover:bg-[#E5B54F]/5 text-left transition-all">
+                        <span class="block font-bold text-lg">Espresso / Moka Pot</span>
+                        <span class="text-sm text-[#2D1B14]/70">Intense, rich & concentrated.</span>
+                    </button>
+                    <button onclick="nextQuizStep(2, {brew: 'Drip'})" class="p-4 border-2 border-[#2D1B14]/10 rounded-2xl hover:border-[#E5B54F] hover:bg-[#E5B54F]/5 text-left transition-all">
+                        <span class="block font-bold text-lg">Drip / Filter</span>
+                        <span class="text-sm text-[#2D1B14]/70">Clean, crisp & aromatic.</span>
+                    </button>
+                    <button onclick="nextQuizStep(2, {brew: 'French Press'})" class="p-4 border-2 border-[#2D1B14]/10 rounded-2xl hover:border-[#E5B54F] hover:bg-[#E5B54F]/5 text-left transition-all">
+                        <span class="block font-bold text-lg">French Press</span>
+                        <span class="text-sm text-[#2D1B14]/70">Full-bodied & robust textures.</span>
+                    </button>
+                    <button onclick="nextQuizStep(2, {brew: 'Cold Brew'})" class="p-4 border-2 border-[#2D1B14]/10 rounded-2xl hover:border-[#E5B54F] hover:bg-[#E5B54F]/5 text-left transition-all">
+                        <span class="block font-bold text-lg">Cold Brew</span>
+                        <span class="text-sm text-[#2D1B14]/70">Sweet, smooth & low acidity.</span>
+                    </button>
+                </div>
+            </div>
+            <div id="quiz-step-2" class="space-y-6 hidden">
+                <div class="text-center">
+                    <span class="text-xs uppercase tracking-wider text-[#E5B54F] font-bold">Step 2 of 3</span>
+                    <h3 class="serif-title text-3xl font-bold mt-1 text-[#2D1B14]">Choose your ideal taste note</h3>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="nextQuizStep(3, {note: 'Fruity'})" class="p-4 border-2 border-[#2D1B14]/10 rounded-2xl hover:border-[#E5B54F] hover:bg-[#E5B54F]/5 text-left transition-all">
+                        <span class="block font-bold text-lg">Bright & Fruity</span>
+                        <span class="text-sm text-[#2D1B14]/70">Berry, citrus & floral tones.</span>
+                    </button>
+                    <button onclick="nextQuizStep(3, {note: 'Nutty'})" class="p-4 border-2 border-[#2D1B14]/10 rounded-2xl hover:border-[#E5B54F] hover:bg-[#E5B54F]/5 text-left transition-all">
+                        <span class="block font-bold text-lg">Nutty & Chocolaty</span>
+                        <span class="text-sm text-[#2D1B14]/70">Hazelnut, caramel & cocoa.</span>
+                    </button>
+                    <button onclick="nextQuizStep(3, {note: 'Balanced'})" class="p-4 border-2 border-[#2D1B14]/10 rounded-2xl hover:border-[#E5B54F] hover:bg-[#E5B54F]/5 text-left transition-all">
+                        <span class="block font-bold text-lg">Sweet & Balanced</span>
+                        <span class="text-sm text-[#2D1B14]/70">Subtle sugar cane & light spices.</span>
+                    </button>
+                    <button onclick="nextQuizStep(3, {note: 'Dark'})" class="p-4 border-2 border-[#2D1B14]/10 rounded-2xl hover:border-[#E5B54F] hover:bg-[#E5B54F]/5 text-left transition-all">
+                        <span class="block font-bold text-lg">Bold & Smoky</span>
+                        <span class="text-sm text-[#2D1B14]/70">Heavy roasts & molasses depth.</span>
+                    </button>
+                </div>
+            </div>
+            <div id="quiz-step-3" class="space-y-6 hidden">
+                <div class="text-center">
+                    <span class="text-xs uppercase tracking-wider text-[#E5B54F] font-bold">Step 3 of 3</span>
+                    <h3 class="serif-title text-3xl font-bold mt-1 text-[#2D1B14]">Caffeine preference</h3>
+                </div>
+                <div class="grid grid-cols-3 gap-4">
+                    <button onclick="finishQuiz({caf: 'Full'})" class="p-4 border-2 border-[#2D1B14]/10 rounded-2xl hover:border-[#E5B54F] hover:bg-[#E5B54F]/5 text-center transition-all">
+                        <span class="block font-bold text-lg">Fully Charged</span>
+                    </button>
+                    <button onclick="finishQuiz({caf: 'Half'})" class="p-4 border-2 border-[#2D1B14]/10 rounded-2xl hover:border-[#E5B54F] hover:bg-[#E5B54F]/5 text-center transition-all">
+                        <span class="block font-bold text-lg">Half-Caf</span>
+                    </button>
+                    <button onclick="finishQuiz({caf: 'Decaf'})" class="p-4 border-2 border-[#2D1B14]/10 rounded-2xl hover:border-[#E5B54F] hover:bg-[#E5B54F]/5 text-center transition-all">
+                        <span class="block font-bold text-lg">Decaf</span>
+                    </button>
+                </div>
+            </div>
+            <div id="quiz-result" class="space-y-6 hidden text-center">
+                <div class="inline-flex p-4 bg-[#E5B54F]/10 text-[#E5B54F] rounded-full">
+                    <i data-lucide="sparkles" class="w-10 h-10"></i>
+                </div>
+                <div>
+                    <h3 class="serif-title text-3xl font-bold text-[#2D1B14]">Your Match is Ready!</h3>
+                    <p class="text-[#2D1B14]/70 mt-2">Based on your answers, we recommend our exquisite:</p>
+                    <h4 id="match-name" class="serif-title text-2xl font-black text-[#E5B54F] mt-3"></h4>
+                    <p id="match-desc" class="text-sm text-[#2D1B14]/80 px-6 mt-1"></p>
+                </div>
+                <div class="flex gap-4 justify-center">
+                    <button onclick="addMatchToCart()" class="px-6 py-3 bg-[#2D1B14] text-white rounded-full font-bold hover:bg-[#42281D] transition-all flex items-center gap-2">
+                        Add Match to Cart <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="restartQuiz()" class="px-6 py-3 border-2 border-[#2D1B14]/10 text-[#2D1B14] rounded-full font-bold hover:bg-[#2D1B14]/5 transition-all">
+                        Retry
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <header class="absolute top-0 left-0 w-full z-40 bg-transparent">
+        <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+            <nav class="hidden md:flex items-center gap-8 text-white/90 text-sm font-medium">
+                <a href="#about" class="hover:text-[#E5B54F] transition-colors">About Us</a>
+                <a href="#benefits" class="hover:text-[#E5B54F] transition-colors">Benefits</a>
+                <a href="#blog" class="hover:text-[#E5B54F] transition-colors">Blog</a>
+                <a href="#contact" class="hover:text-[#E5B54F] transition-colors">Contact</a>
+            </nav>
+            <div class="text-2xl font-black tracking-widest text-white flex items-center gap-2">
+                <span class="serif-title tracking-[0.2em] font-extrabold text-[#E5B54F]">BREW</span><span class="serif-title tracking-[0.2em] font-light text-white">LAB</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="toggleCart()" class="relative text-white hover:text-[#E5B54F] p-2 transition-colors">
+                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                    <span id="cart-counter" class="absolute -top-1 -right-1 bg-[#E5B54F] text-[#2D1B14] text-[10px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center hidden">0</span>
+                </button>
+                <a href="#popular" class="bg-white hover:bg-white/95 text-[#2D1B14] px-5 py-2.5 rounded-full text-xs font-bold tracking-wider flex items-center gap-1.5 transition-all shadow-md">
+                    Shop Now <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <section class="relative min-h-screen bg-[#2D1B14] text-white flex flex-col justify-center pt-24 pb-36 overflow-hidden">
+        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#E5B54F_1px,transparent_1px)] [background-size:16px_16px]"></div>
+        <div class="max-w-7xl mx-auto px-6 w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
+            <div class="lg:col-span-7 space-y-8 text-center lg:text-left">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-xs tracking-widest font-semibold text-[#E5B54F] uppercase">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Cleveland-based Coffee shop
+                </div>
+                <h1 class="serif-title text-5xl sm:text-7xl xl:text-8xl font-black leading-none tracking-tight">
+                    COFFEE LIFE'S <br>
+                    <span class="text-[#E5B54F] relative inline-block">
+                        BEGINNING
+                        <span class="absolute left-0 -bottom-2 w-full h-1 bg-[#E5B54F]/30 rounded"></span>
+                    </span>
+                </h1>
+                <p class="text-white/80 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                    Did you know that your next favorite coffee may be hiding in plain sight? Take our quiz to get matched with the perfect beans for you.
+                </p>
+                <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                    <button onclick="openQuiz()" class="w-full sm:w-auto bg-white text-[#2D1B14] hover:bg-[#E5B54F] hover:text-[#2D1B14] px-8 py-4 rounded-full font-bold text-sm tracking-wide shadow-xl hover:shadow-2xl transition-all flex items-center justify-center gap-2 group">
+                        Take the Matcher Quiz <i data-lucide="sparkles" class="w-4 h-4 transition-transform group-hover:rotate-12"></i>
+                    </button>
+                    <button onclick="openVideoModal()" class="w-full sm:w-auto flex items-center justify-center gap-3 text-white/90 hover:text-[#E5B54F] font-bold text-sm tracking-wide group py-3">
+                        <span class="w-12 h-12 rounded-full border border-white/25 flex items-center justify-center group-hover:border-[#E5B54F] transition-colors relative">
+                            <i data-lucide="play" class="w-4 h-4 fill-current ml-0.5"></i>
+                            <span class="absolute inset-0 rounded-full border border-white/10 animate-ping"></span>
+                        </span>
+                        Watch Video
+                    </button>
+                </div>
+            </div>
+            <div class="lg:col-span-5 flex justify-center relative">
+                <div class="absolute -top-10 -left-10 w-40 h-40 bg-[#E5B54F]/20 rounded-full filter blur-3xl"></div>
+                <div class="absolute -bottom-10 -right-10 w-40 h-40 bg-[#2D1B14]/40 rounded-full filter blur-3xl"></div>
+                <div class="relative w-72 sm:w-96 aspect-square max-w-full flex items-center justify-center">
+                    <svg viewBox="0 0 400 400" class="absolute w-full h-full rotate-45 scale-110 pointer-events-none opacity-20">
+                        <circle cx="200" cy="200" r="180" fill="none" stroke="white" stroke-width="2" stroke-dasharray="10 15" />
+                        <circle cx="200" cy="200" r="140" fill="none" stroke="white" stroke-width="1" />
+                    </svg>
+                    <div class="absolute top-1/4 left-1/4 flex flex-col gap-2 items-center z-10 pointer-events-none">
+                        <svg class="steam-line w-6 h-12 text-white/30" viewBox="0 0 24 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M12,48 C18,36 6,24 12,12 C18,0 6,-12 12,-24" /></svg>
+                        <svg class="steam-line w-6 h-12 text-white/30" viewBox="0 0 24 48" fill="none" stroke="currentColor" stroke-width="2" style="animation-delay: 1.5s;"><path d="M12,48 C6,36 18,24 12,12 C6,0 18,-12 12,-24" /></svg>
+                    </div>
+                    <div class="relative z-10 w-4/5 h-4/5 bg-gradient-to-tr from-[#2D1B14] to-[#4D2E22] rounded-full p-2 shadow-2xl flex items-center justify-center">
+                        <svg class="w-full h-full" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <radialGradient id="liquidGrad" cx="50%" cy="50%" r="50%" fx="30%" fy="30%">
+                                    <stop offset="0%" stop-color="#E5B54F" />
+                                    <stop offset="40%" stop-color="#7C482A" />
+                                    <stop offset="100%" stop-color="#2D1B14" />
+                                </radialGradient>
+                            </defs>
+                            <circle cx="100" cy="100" r="85" fill="#EAE0D5" stroke="#42281D" stroke-width="4" />
+                            <circle cx="100" cy="100" r="75" fill="url(#liquidGrad)" />
+                            <ellipse cx="100" cy="85" rx="50" ry="12" fill="#FAF5EF" opacity="0.15" />
+                            <path d="M150,110 Q165,115 170,125 Q175,135 155,145 Q135,155 100,150" stroke="#FAF5EF" stroke-width="2" stroke-linecap="round" opacity="0.3" />
+                            <path d="M60,110 Q80,120 100,120 Q120,120 140,110" stroke="#FAF5EF" stroke-width="1.5" stroke-linecap="round" opacity="0.4" />
+                        </svg>
+                        <div class="absolute -right-6 top-1/2 -translate-y-1/2 w-16 h-20 border-r-[12px] border-y-[8px] border-[#EAE0D5] rounded-r-3xl"></div>
+                    </div>
+                    <div class="absolute bottom-6 left-6 floating-bean w-10 h-6 bg-[#42281D] rounded-full border-b-2 border-r-2 border-black/30 shadow-lg transform rotate-45 flex items-center justify-center">
+                        <div class="w-full h-[1px] bg-black/20 transform translate-y-[1px]"></div>
+                    </div>
+                    <div class="absolute top-12 right-6 floating-bean w-8 h-5 bg-[#7C482A] rounded-full border-b-2 border-r-2 border-black/30 shadow-lg transform -rotate-12 flex items-center justify-center" style="animation-delay: 2s;">
+                        <div class="w-full h-[1px] bg-black/20 transform translate-y-[1px]"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="absolute bottom-0 left-0 w-full overflow-hidden leading-[0] transform translate-y-1">
+            <svg class="relative block w-full h-[40px] md:h-[80px]" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M0,0 L1200,0 L1200,60 Q1150,100 1100,50 T1000,80 T900,40 T800,90 T700,60 T600,85 T500,45 T400,95 T300,55 T200,80 T100,40 T0,70 Z" fill="#F8F4F0"/>
+            </svg>
+        </div>
+    </section>
+
+    <section id="benefits" class="py-16 bg-[#F8F4F0]">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex overflow-x-auto gap-8 pb-10 hide-scrollbar snap-x">
+                <div class="snap-start shrink-0 w-64 bg-white p-6 rounded-3xl border border-[#2D1B14]/5 hover:shadow-xl transition-all flex flex-col items-center text-center space-y-3">
+                    <div class="w-16 h-16 bg-[#F8F4F0] rounded-full flex items-center justify-center text-[#2D1B14] font-bold">01</div>
+                    <h3 class="serif-title text-lg font-bold">SHOP BUNDLES</h3>
+                    <p class="text-xs text-[#2D1B14]/70">Curated collections for maximum discovery & perfect discounts.</p>
+                </div>
+                <div class="snap-start shrink-0 w-64 bg-white p-6 rounded-3xl border border-[#2D1B14]/5 hover:shadow-xl transition-all flex flex-col items-center text-center space-y-3">
+                    <div class="w-16 h-16 bg-[#F8F4F0] rounded-full flex items-center justify-center text-[#2D1B14] font-bold">02</div>
+                    <h3 class="serif-title text-lg font-bold">SHOP CAPSULES</h3>
+                    <p class="text-xs text-[#2D1B14]/70">Perfect extractions optimized for your home espresso equipment.</p>
+                </div>
+                <div class="snap-start shrink-0 w-64 bg-white p-6 rounded-3xl border border-[#2D1B14]/5 hover:shadow-xl transition-all flex flex-col items-center text-center space-y-3">
+                    <div class="w-16 h-16 bg-[#F8F4F0] rounded-full flex items-center justify-center text-[#2D1B14] font-bold">03</div>
+                    <h3 class="serif-title text-lg font-bold">DARK ROAST</h3>
+                    <p class="text-xs text-[#2D1B14]/70">Intense, smoky, rich bodies boasting heavy chocolate finishes.</p>
+                </div>
+                <div class="snap-start shrink-0 w-64 bg-white p-6 rounded-3xl border border-[#2D1B14]/5 hover:shadow-xl transition-all flex flex-col items-center text-center space-y-3">
+                    <div class="w-16 h-16 bg-[#F8F4F0] rounded-full flex items-center justify-center text-[#2D1B14] font-bold">04</div>
+                    <h3 class="serif-title text-lg font-bold">MEDIUM ROAST</h3>
+                    <p class="text-xs text-[#2D1B14]/70">Balanced acidity, caramel sweetness, smooth daylong sipper.</p>
+                </div>
+                <div class="snap-start shrink-0 w-64 bg-white p-6 rounded-3xl border border-[#2D1B14]/5 hover:shadow-xl transition-all flex flex-col items-center text-center space-y-3">
+                    <div class="w-16 h-16 bg-[#F8F4F0] rounded-full flex items-center justify-center text-[#2D1B14] font-bold">05</div>
+                    <h3 class="serif-title text-lg font-bold">SHOP ORGANIC</h3>
+                    <p class="text-xs text-[#2D1B14]/70">Ethically certified, pesticide-free pure single-origin perfection.</p>
+                </div>
+            </div>
+            <div id="about" class="mt-20 max-w-4xl mx-auto text-center space-y-8">
+                <span class="serif-title text-[#E5B54F] text-5xl md:text-6xl tracking-widest font-black block opacity-20">BREWLAB</span>
+                <p class="serif-title text-3xl sm:text-4xl md:text-5xl font-black leading-snug text-[#2D1B14]">
+                    WE BELIEVE COFFEES MORE THAN A DRINK, IT'S A RITUAL. WE <span class="bg-[#E5B54F]/20 px-2 rounded">SOURCE PREMIUM BEANS</span>, ROAST IN SMALL BATCHES, & DELIVER FRESH.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="popular" class="py-24 bg-[#2D1B14] text-white relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full overflow-hidden leading-[0] transform -translate-y-1">
+            <svg class="relative block w-full h-[40px] md:h-[80px]" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M0,120 L1200,120 L1200,60 Q1150,20 1100,70 T1000,40 T900,80 T800,30 T700,60 T600,35 T500,75 T400,25 T300,65 T200,40 T100,80 T0,50 Z" fill="#F8F4F0"/>
+            </svg>
+        </div>
+        <div class="max-w-7xl mx-auto px-6 pt-12">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+                <div>
+                    <span class="text-xs uppercase tracking-wider text-[#E5B54F] font-bold">The Favorites</span>
+                    <h2 class="serif-title text-4xl sm:text-5xl font-bold mt-1">POPULAR FLAVORS</h2>
+                </div>
+                <a href="#footer-cta" class="inline-flex items-center gap-2 px-6 py-3 border border-white/25 rounded-full hover:bg-[#E5B54F] hover:text-[#2D1B14] hover:border-transparent transition-all font-bold text-xs tracking-wider uppercase">
+                    View All <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white/5 border border-white/10 rounded-3xl p-6 flex flex-col justify-between group hover:border-[#E5B54F]/40 transition-all">
+                    <div class="space-y-6">
+                        <div class="aspect-square bg-white/5 rounded-2xl overflow-hidden flex items-center justify-center relative">
+                            <span class="absolute top-4 right-4 bg-[#E5B54F] text-[#2D1B14] text-xs font-extrabold px-3 py-1 rounded-full">$18.99</span>
+                            <div class="relative w-2/3 h-2/3 flex items-center justify-center bg-gradient-to-tr from-[#3D251C] to-[#E5B54F]/20 rounded-full p-4">
+                                <i data-lucide="coffee" class="w-16 h-16 text-white/45 group-hover:scale-110 transition-transform"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="serif-title text-2xl font-bold">ICED HAZELNUT LATTE</h3>
+                            <p class="text-sm text-white/70 mt-2">Smooth espresso blended with creamy hazelnut and chilled milk.</p>
+                        </div>
+                    </div>
+                    <button onclick="addToCart('Iced Hazelnut Latte', 18.99)" class="w-full mt-6 bg-white hover:bg-[#E5B54F] text-[#2D1B14] py-3 rounded-full font-bold text-xs tracking-wider uppercase flex items-center justify-center gap-2 transition-all">
+                        Add to Cart <i data-lucide="plus" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-3xl p-6 flex flex-col justify-between group hover:border-[#E5B54F]/40 transition-all">
+                    <div class="space-y-6">
+                        <div class="aspect-square bg-white/5 rounded-2xl overflow-hidden flex items-center justify-center relative">
+                            <span class="absolute top-4 right-4 bg-[#E5B54F] text-[#2D1B14] text-xs font-extrabold px-3 py-1 rounded-full">$16.99</span>
+                            <div class="relative w-2/3 h-2/3 flex items-center justify-center bg-gradient-to-tr from-[#3D251C] to-[#E5B54F]/20 rounded-full p-4">
+                                <i data-lucide="glass-water" class="w-16 h-16 text-white/45 group-hover:scale-110 transition-transform"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="serif-title text-2xl font-bold">COLD BREW DELIGHT</h3>
+                            <p class="text-sm text-white/70 mt-2">Slow-steeped coffee with a bold aroma and silky finish.</p>
+                        </div>
+                    </div>
+                    <button onclick="addToCart('Cold Brew Delight', 16.99)" class="w-full mt-6 bg-white hover:bg-[#E5B54F] text-[#2D1B14] py-3 rounded-full font-bold text-xs tracking-wider uppercase flex items-center justify-center gap-2 transition-all">
+                        Add to Cart <i data-lucide="plus" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-3xl p-6 flex flex-col justify-between group hover:border-[#E5B54F]/40 transition-all">
+                    <div class="space-y-6">
+                        <div class="aspect-square bg-white/5 rounded-2xl overflow-hidden flex items-center justify-center relative">
+                            <span class="absolute top-4 right-4 bg-[#E5B54F] text-[#2D1B14] text-xs font-extrabold px-3 py-1 rounded-full">$12.99</span>
+                            <div class="relative w-2/3 h-2/3 flex items-center justify-center bg-gradient-to-tr from-[#3D251C] to-[#E5B54F]/20 rounded-full p-4">
+                                <i data-lucide="cup-soda" class="w-16 h-16 text-white/45 group-hover:scale-110 transition-transform"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="serif-title text-2xl font-bold">MOCHA FUSION</h3>
+                            <p class="text-sm text-white/70 mt-2">Rich chocolate, fresh espresso, and whipped cream perfection.</p>
+                        </div>
+                    </div>
+                    <button onclick="addToCart('Mocha Fusion', 12.99)" class="w-full mt-6 bg-white hover:bg-[#E5B54F] text-[#2D1B14] py-3 rounded-full font-bold text-xs tracking-wider uppercase flex items-center justify-center gap-2 transition-all">
+                        Add to Cart <i data-lucide="plus" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="absolute bottom-0 left-0 w-full overflow-hidden leading-[0] transform translate-y-1">
+            <svg class="relative block w-full h-[40px] md:h-[80px]" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M0,0 L1200,0 L1200,60 Q1150,100 1100,50 T1000,80 T900,40 T800,90 T700,60 T600,85 T500,45 T400,95 T300,55 T200,80 T100,40 T0,70 Z" fill="#E5B54F"/>
+            </svg>
+        </div>
+    </section>
+
+    <section class="py-24 bg-[#E5B54F] text-[#2D1B14] relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div class="lg:col-span-4 space-y-8">
+                <div class="space-y-4">
+                    <span class="text-xs uppercase tracking-wider text-[#2D1B14]/80 font-bold">Uncompromising Standards</span>
+                    <h2 class="serif-title text-4xl sm:text-5xl font-black leading-none">OUR CORE VALUES</h2>
+                </div>
+                <div class="space-y-6">
+                    <div class="flex gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-[#2D1B14]/5 flex items-center justify-center shrink-0">
+                            <i data-lucide="award" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h4 class="serif-title text-lg font-bold">PREMIUM QUALITY</h4>
+                            <p class="text-sm text-[#2D1B14]/80 mt-1">Beans that have been hand-picked from the finest coffee regions around the world have been used to make this coffee.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-[#2D1B14]/5 flex items-center justify-center shrink-0">
+                            <i data-lucide="flame" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h4 class="serif-title text-lg font-bold">EXPERT ROASTING</h4>
+                            <p class="text-sm text-[#2D1B14]/80 mt-1">The best way to make sure that every cup of coffee has the perfect flavor is to roast it in small batches.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="lg:col-span-4 flex justify-center relative py-12">
+                <div class="w-64 h-64 bg-white/20 rounded-full flex items-center justify-center relative">
+                    <svg class="absolute w-full h-full animate-[spin_20s_linear_infinite]" viewBox="0 0 200 200">
+                        <path id="curve" d="M 100, 100 m -75, 0 a 75,75 0 1,0 150,0 a 75,75 0 1,0 -150,0" fill="none" />
+                        <text class="fill-[#2D1B14] font-black tracking-[0.22em] text-[10px]">
+                            <textPath href="#curve">BREWLAB PREMIUM COFFEE EXPERIENCE &nbsp;&bull;&nbsp; ESTABLISHED CLEVELAND 2026 &nbsp;&bull;&nbsp;</textPath>
+                        </text>
+                    </svg>
+                    <div class="w-40 h-40 bg-[#2D1B14] text-[#E5B54F] rounded-full flex flex-col items-center justify-center shadow-xl relative z-10">
+                        <i data-lucide="coffee" class="w-12 h-12 mb-2"></i>
+                        <span class="text-xs uppercase tracking-widest font-black">100% Arabica</span>
+                    </div>
+                </div>
+            </div>
+            <div class="lg:col-span-4 space-y-6">
+                <div class="flex gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-[#2D1B14]/5 flex items-center justify-center shrink-0">
+                        <i data-lucide="globe" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h4 class="serif-title text-lg font-bold">SUSTAINABLE</h4>
+                        <p class="text-sm text-[#2D1B14]/80 mt-1">From farms that are committed to caring for the environment, our products are ethically sourced.</p>
+                    </div>
+                </div>
+                <div class="flex gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-[#2D1B14]/5 flex items-center justify-center shrink-0">
+                        <i data-lucide="sparkles" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h4 class="serif-title text-lg font-bold">FRESH ALWAYS</h4>
+                        <p class="text-sm text-[#2D1B14]/80 mt-1">Our products are roasted to order, and they are delivered within days of the roasting process.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="absolute bottom-0 left-0 w-full overflow-hidden leading-[0] transform translate-y-1">
+            <svg class="relative block w-full h-[40px] md:h-[80px]" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M0,0 L1200,0 L1200,60 Q1150,100 1100,50 T1000,80 T900,40 T800,90 T700,60 T600,85 T500,45 T400,95 T300,55 T200,80 T100,40 T0,70 Z" fill="#F8F4F0"/>
+            </svg>
+        </div>
+    </section>
+
+    <section class="py-24 bg-[#F8F4F0]">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center max-w-2xl mx-auto mb-16 space-y-4">
+                <span class="text-xs uppercase tracking-wider text-[#E5B54F] font-bold">Testimonials</span>
+                <h2 class="serif-title text-4xl sm:text-5xl font-bold text-[#2D1B14]">IT'S OUR CUSTOMERS WHO LOVE US</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white p-8 rounded-3xl border border-[#2D1B14]/5 space-y-6 hover:shadow-xl transition-all">
+                    <div class="flex text-[#E5B54F] gap-1">
+                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                    </div>
+                    <p class="text-sm leading-relaxed text-[#2D1B14]/80 italic">"I'VE TRIED COFFEE FROM ALL OVER THE CITY, AND THIS PLACE IS HANDS DOWN MY FAVORITE. THE ESPRESSO IS RICH AND SMOOTH."</p>
+                    <div class="flex items-center gap-4 pt-4 border-t border-[#2D1B14]/10">
+                        <div class="w-10 h-10 rounded-full bg-[#2D1B14]/5 flex items-center justify-center font-bold text-xs">ST</div>
+                        <div>
+                            <h4 class="font-bold text-sm">Sarah Thompson</h4>
+                            <p class="text-xs text-[#2D1B14]/60">Regular Customer</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-8 rounded-3xl border border-[#2D1B14]/5 space-y-6 hover:shadow-xl transition-all">
+                    <div class="flex text-[#E5B54F] gap-1">
+                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                    </div>
+                    <p class="text-sm leading-relaxed text-[#2D1B14]/80 italic">"I'VE TRIED MANY COFFEE BRANDS, BUT BREWLAB IS THE ONLY ONE I KEEP COMING BACK TO. WORTH EVERY PENNY!"</p>
+                    <div class="flex items-center gap-4 pt-4 border-t border-[#2D1B14]/10">
+                        <div class="w-10 h-10 rounded-full bg-[#2D1B14]/5 flex items-center justify-center font-bold text-xs">MC</div>
+                        <div>
+                            <h4 class="font-bold text-sm">Michael Chen</h4>
+                            <p class="text-xs text-[#2D1B14]/60">Coffee Enthusiast</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-8 rounded-3xl border border-[#2D1B14]/5 space-y-6 hover:shadow-xl transition-all">
+                    <div class="flex text-[#E5B54F] gap-1">
+                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                    </div>
+                    <p class="text-sm leading-relaxed text-[#2D1B14]/80 italic">"BREWLAB'S ATTENTION TO QUALITY IS UNMATCHED. EVERY BAG IS CONSISTENTLY EXCELLENT AND THE FRESHNESS IS REMARKABLE."</p>
+                    <div class="flex items-center gap-4 pt-4 border-t border-[#2D1B14]/10">
+                        <div class="w-10 h-10 rounded-full bg-[#2D1B14]/5 flex items-center justify-center font-bold text-xs">ED</div>
+                        <div>
+                            <h4 class="font-bold text-sm">Emma Davis</h4>
+                            <p class="text-xs text-[#2D1B14]/60">Daily Subscriber</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="blog" class="py-24 bg-[#2D1B14] text-white relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full overflow-hidden leading-[0] transform -translate-y-1">
+            <svg class="relative block w-full h-[40px] md:h-[80px]" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M0,120 L1200,120 L1200,60 Q1150,20 1100,70 T1000,40 T900,80 T800,30 T700,60 T600,35 T500,75 T400,25 T300,65 T200,40 T100,80 T0,50 Z" fill="#F8F4F0"/>
+            </svg>
+        </div>
+        <div class="max-w-7xl mx-auto px-6 pt-12">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+                <div>
+                    <span class="text-xs uppercase tracking-wider text-[#E5B54F] font-bold">News & Articles</span>
+                    <h2 class="serif-title text-4xl sm:text-5xl font-bold mt-1">COFFEE SHOP UPDATES</h2>
+                </div>
+                <button onclick="showAllBlogs()" class="inline-flex items-center gap-2 px-6 py-3 border border-white/25 rounded-full hover:bg-[#E5B54F] hover:text-[#2D1B14] hover:border-transparent transition-all font-bold text-xs tracking-wider uppercase">
+                    All Blogs <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <article class="bg-white/5 border border-white/10 rounded-3xl overflow-hidden hover:border-[#E5B54F]/30 transition-all flex flex-col justify-between h-full">
+                    <div class="p-6 space-y-4">
+                        <span class="text-xs text-[#E5B54F] font-semibold tracking-wider uppercase">Sourcing</span>
+                        <h3 class="serif-title text-xl font-bold leading-snug">JOURNEY TO ORIGIN: EXPLORING ETHIOPIAN COFFEE FARM</h3>
+                        <p class="text-sm text-white/70 line-clamp-3">Follow us on our latest sourcing trip to the birthplace of coffee. Learn about our Ethiopian blend farmers.</p>
+                    </div>
+                    <div class="p-6 pt-0">
+                        <button onclick="readArticle('JOURNEY TO ORIGIN', 'Follow us on our latest sourcing trip to the birthplace of coffee. Learn about our Ethiopian blend farmers and how we secure micro-lots directly.')" class="text-sm font-bold text-white hover:text-[#E5B54F] transition-all flex items-center gap-1">
+                            Read More <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </article>
+                <article class="bg-white/5 border border-white/10 rounded-3xl overflow-hidden hover:border-[#E5B54F]/30 transition-all flex flex-col justify-between h-full">
+                    <div class="p-6 space-y-4">
+                        <span class="text-xs text-[#E5B54F] font-semibold tracking-wider uppercase">Guide</span>
+                        <h3 class="serif-title text-xl font-bold leading-snug">CREATING BEAUTIFUL DESIGNS WITH LATTE ART</h3>
+                        <p class="text-sm text-white/70 line-clamp-3">Transform your morning latte into a work of art. Latte art techniques from our expert baristas.</p>
+                    </div>
+                    <div class="p-6 pt-0">
+                        <button onclick="readArticle('CREATING BEAUTIFUL DESIGNS WITH LATTE ART', 'Transform your morning latte into a work of art. Latte art techniques from our expert baristas including pouring mechanisms for hearts and tulips.')" class="text-sm font-bold text-white hover:text-[#E5B54F] transition-all flex items-center gap-1">
+                            Read More <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </article>
+                <article class="bg-white/5 border border-white/10 rounded-3xl overflow-hidden hover:border-[#E5B54F]/30 transition-all flex flex-col justify-between h-full">
+                    <div class="p-6 space-y-4">
+                        <span class="text-xs text-[#E5B54F] font-semibold tracking-wider uppercase">Ritual</span>
+                        <h3 class="serif-title text-xl font-bold leading-snug">A COFFEE RITUAL FOR A BETTER MORNING</h3>
+                        <p class="text-sm text-white/70 line-clamp-3">Explore the mindful practice of coffee brewing. Become a morning meditation expert using simple techniques.</p>
+                    </div>
+                    <div class="p-6 pt-0">
+                        <button onclick="readArticle('A COFFEE RITUAL FOR A BETTER MORNING', 'Explore the mindful practice of coffee brewing. Become a morning meditation expert using simple techniques for Chemex, V60, and AeroPress.')" class="text-sm font-bold text-white hover:text-[#E5B54F] transition-all flex items-center gap-1">
+                            Read More <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </article>
+            </div>
+        </div>
+        <div class="absolute bottom-0 left-0 w-full overflow-hidden leading-[0] transform translate-y-1">
+            <svg class="relative block w-full h-[40px] md:h-[80px]" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M0,0 L1200,0 L1200,60 Q1150,100 1100,50 T1000,80 T900,40 T800,90 T700,60 T600,85 T500,45 T400,95 T300,55 T200,80 T100,40 T0,70 Z" fill="#FAF5EF"/>
+            </svg>
+        </div>
+    </section>
+
+    <section id="footer-cta" class="py-24 bg-[#FAF5EF] text-center relative overflow-hidden">
+        <div class="max-w-4xl mx-auto px-6 relative z-10 space-y-8">
+            <div class="inline-flex p-4 bg-[#E5B54F]/15 text-[#E5B54F] rounded-full">
+                <i data-lucide="mail-open" class="w-8 h-8"></i>
+            </div>
+            <h2 class="serif-title text-4xl sm:text-6xl font-black text-[#2D1B14]">JOIN OUR COMMUNITY OF COFFEE LOVERS</h2>
+            <p class="text-sm sm:text-base text-[#2D1B14]/80 max-w-xl mx-auto leading-relaxed">Our subscription service will keep you up-to-date on new roasts, special offers, and brewing tips that we have to offer.</p>
+            <form onsubmit="handleSubscribe(event)" class="max-w-md mx-auto flex flex-col sm:flex-row gap-3">
+                <input type="email" required placeholder="your email" class="flex-1 px-6 py-4 rounded-full border border-[#2D1B14]/10 bg-white focus:outline-none focus:border-[#E5B54F] text-sm text-[#2D1B14]">
+                <button type="submit" class="bg-[#2D1B14] hover:bg-[#42281D] text-white px-8 py-4 rounded-full font-bold text-sm tracking-wide transition-all shadow-lg flex items-center justify-center gap-2">
+                    Join Now <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <footer id="contact" class="bg-[#2D1B14] text-white py-16 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-12 relative z-10">
+            <div class="md:col-span-5 space-y-6">
+                <div class="text-3xl font-black tracking-widest text-white">
+                    <span class="serif-title tracking-[0.2em] font-extrabold text-[#E5B54F]">BREW</span><span class="serif-title tracking-[0.2em] font-light text-white">LAB</span>
+                </div>
+                <p class="text-sm text-white/60 max-w-sm leading-relaxed">Cleveland's experimental coffee playground. We roast on custom schedules to capture raw, elegant flavor characteristics.</p>
+                <div class="flex items-center gap-3">
+                    <a href="mailto:hello@brewlab.com" class="text-sm hover:text-[#E5B54F] transition-colors flex items-center gap-2">
+                        <i data-lucide="mail" class="w-4 h-4"></i> hello@brewlab.com
+                    </a>
+                </div>
+            </div>
+            <div class="md:col-span-3 space-y-4">
+                <h4 class="font-bold text-sm uppercase tracking-widest text-[#E5B54F]">Explore</h4>
+                <ul class="space-y-2 text-sm text-white/70">
+                    <li><a href="#about" class="hover:text-white transition-colors">About Us</a></li>
+                    <li><a href="#benefits" class="hover:text-white transition-colors">Benefits</a></li>
+                    <li><a href="#popular" class="hover:text-white transition-colors">Shop Products</a></li>
+                    <li><a href="#blog" class="hover:text-white transition-colors">Our Blog</a></li>
+                    <li><a href="#contact" class="hover:text-white transition-colors">Contact</a></li>
+                </ul>
+            </div>
+            <div class="md:col-span-4 space-y-4">
+                <h4 class="font-bold text-sm uppercase tracking-widest text-[#E5B54F]">Follow Us</h4>
+                <div class="grid grid-cols-2 gap-2 text-sm text-white/70">
+                    <a href="https://twitter.com" target="_blank" class="hover:text-[#E5B54F] flex items-center gap-1.5">Twitter <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></a>
+                    <a href="https://instagram.com" target="_blank" class="hover:text-[#E5B54F] flex items-center gap-1.5">Instagram <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></a>
+                    <a href="https://linkedin.com" target="_blank" class="hover:text-[#E5B54F] flex items-center gap-1.5">LinkedIn <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></a>
+                    <a href="https://youtube.com" target="_blank" class="hover:text-[#E5B54F] flex items-center gap-1.5">YouTube <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></a>
+                    <a href="https://facebook.com" target="_blank" class="hover:text-[#E5B54F] flex items-center gap-1.5">Facebook <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-6 pt-12 mt-12 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 relative z-10 text-xs text-white/40">
+            <p>&copy; 2026 BREWLAB Inc. All rights reserved.</p>
+            <div class="flex gap-6">
+                <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
+                <a href="#" class="hover:text-white transition-colors">Terms & Conditions</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        let cart = [];
+        let quizAnswers = {};
+
+        function showNotification(title, message, type = 'success') {
+            const portal = document.getElementById('notification-portal');
+            const toast = document.createElement('div');
+            toast.className = `p-4 rounded-2xl shadow-xl border bg-white text-[#2D1B14] max-w-sm pointer-events-auto transform translate-y-2 opacity-0 transition-all duration-300 flex items-start gap-3 border-[#2D1B14]/10`;
+            
+            const icon = type === 'success' ? 'sparkles' : 'info';
+            const iconColor = type === 'success' ? 'text-[#E5B54F]' : 'text-blue-500';
+
+            toast.innerHTML = `
+                <div class="p-2 rounded-xl bg-[#F8F4F0] ${iconColor}">
+                    <i data-lucide="${icon}" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h5 class="font-bold text-sm">${title}</h5>
+                    <p class="text-xs text-[#2D1B14]/70 mt-1">${message}</p>
+                </div>
+            `;
+            portal.appendChild(toast);
+            lucide.createIcons();
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 50);
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function toggleCart() {
+            const drawer = document.getElementById('cart-drawer');
+            drawer.classList.toggle('translate-x-full');
+        }
+
+        function renderCart() {
+            const itemsContainer = document.getElementById('cart-items');
+            const counter = document.getElementById('cart-counter');
+            const subtotalLabel = document.getElementById('cart-subtotal');
+            itemsContainer.innerHTML = '';
+
+            let total = 0;
+            let totalQty = 0;
+
+            cart.forEach((item, index) => {
+                total += item.price * item.quantity;
+                totalQty += item.quantity;
+
+                const itemRow = document.createElement('div');
+                itemRow.className = 'flex items-center justify-between bg-white p-4 rounded-2xl border border-[#2D1B14]/5';
+                itemRow.innerHTML = `
+                    <div class="space-y-1">
+                        <h4 class="font-bold text-sm">${item.name}</h4>
+                        <p class="text-xs text-[#2D1B14]/60">$${item.price.toFixed(2)} x ${item.quantity}</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="updateQty(${index}, -1)" class="w-8 h-8 rounded-full border border-[#2D1B14]/10 flex items-center justify-center hover:bg-[#2D1B14]/5 transition-colors font-bold text-xs">-</button>
+                        <span class="text-sm font-bold w-4 text-center">${item.quantity}</span>
+                        <button onclick="updateQty(${index}, 1)" class="w-8 h-8 rounded-full border border-[#2D1B14]/10 flex items-center justify-center hover:bg-[#2D1B14]/5 transition-colors font-bold text-xs">+</button>
+                    </div>
+                `;
+                itemsContainer.appendChild(itemRow);
+            });
+
+            if (cart.length === 0) {
+                itemsContainer.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-48 text-center text-[#2D1B14]/40">
+                        <i data-lucide="shopping-cart" class="w-12 h-12 mb-3"></i>
+                        <p class="text-sm">Your order is empty.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+            }
+
+            counter.textContent = totalQty;
+            if (totalQty > 0) {
+                counter.classList.remove('hidden');
+            } else {
+                counter.classList.add('hidden');
+            }
+
+            subtotalLabel.textContent = `$${total.toFixed(2)}`;
+        }
+
+        function addToCart(name, price) {
+            const existing = cart.find(item => item.name === name);
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({ name, price, quantity: 1 });
+            }
+            renderCart();
+            showNotification('Item Added!', `"${name}" was successfully added to your order.`);
+        }
+
+        function updateQty(index, change) {
+            cart[index].quantity += change;
+            if (cart[index].quantity <= 0) {
+                cart.splice(index, 1);
+            }
+            renderCart();
+        }
+
+        function checkout() {
+            if (cart.length === 0) {
+                showNotification('Cart Empty', 'Please add items to your cart before checking out.', 'info');
+                return;
+            }
+            showNotification('Order Placed!', 'Thank you for choosing BREWLAB. Your custom roast sequence has begun.', 'success');
+            cart = [];
+            renderCart();
+            toggleCart();
+        }
+
+        function handleSubscribe(e) {
+            e.preventDefault();
+            const email = e.target.querySelector('input').value;
+            showNotification('Subscribed!', `Welcome! We will send elite coffee content to ${email}.`, 'success');
+            e.target.reset();
+        }
+
+        function openVideoModal() {
+            document.getElementById('video-modal').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeVideoModal() {
+            document.getElementById('video-modal').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function openQuiz() {
+            document.getElementById('quiz-modal').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            restartQuiz();
+        }
+
+        function closeQuiz() {
+            document.getElementById('quiz-modal').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function restartQuiz() {
+            quizAnswers = {};
+            document.getElementById('quiz-step-1').classList.remove('hidden');
+            document.getElementById('quiz-step-2').classList.add('hidden');
+            document.getElementById('quiz-step-3').classList.add('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+        }
+
+        function nextQuizStep(step, answer) {
+            quizAnswers = { ...quizAnswers, ...answer };
+            document.getElementById('quiz-step-1').classList.add('hidden');
+            document.getElementById('quiz-step-2').classList.add('hidden');
+            document.getElementById('quiz-step-3').classList.add('hidden');
+            document.getElementById(`quiz-step-${step}`).classList.remove('hidden');
+        }
+
+        function finishQuiz(answer) {
+            quizAnswers = { ...quizAnswers, ...answer };
+            document.getElementById('quiz-step-3').classList.add('hidden');
+            
+            let match = 'Signature Blend';
+            let desc = 'The optimal balance between natural acidity and chocolate-driven roasts.';
+
+            if (quizAnswers.brew === 'Espresso') {
+                match = 'CLEVELAND OBSIDIAN';
+                desc = 'Extremely bold, low acidity dark roast built perfectly to cut through steamed milks.';
+            } else if (quizAnswers.note === 'Fruity') {
+                match = 'ETHIOPIAN CLOUD';
+                desc = 'High-altitude berries and floral characteristics matching lighter pour-over extraction methods.';
+            } else if (quizAnswers.caf === 'Decaf') {
+                match = 'SWISS MOUNTAIN DECAF';
+                desc = 'All the luxurious hazelnut depth, carefully processed without chemicals.';
+            } else {
+                match = 'BREWLAB CRAFT BLEND';
+                desc = 'Our everyday flagship roaster project, presenting balanced brown sugar sweetness.';
+            }
+
+            document.getElementById('match-name').textContent = match;
+            document.getElementById('match-desc').textContent = desc;
+            document.getElementById('quiz-result').classList.remove('hidden');
+        }
+
+        function addMatchToCart() {
+            const name = document.getElementById('match-name').textContent;
+            addToCart(name, 21.99);
+            closeQuiz();
+        }
+
+        function showAllBlogs() {
+            showNotification('Blog Archives', 'Redirecting to full newsletter records containing 50+ barista guides.', 'info');
+        }
+
+        function readArticle(title, summary) {
+            showNotification(title, summary, 'info');
+        }
+    </script>
+</body>
+</html>
